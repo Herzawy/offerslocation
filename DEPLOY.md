@@ -8,13 +8,24 @@
    every file/folder here (index.html, styles.css, app.js, config.js,
    render.yaml, and the `server` folder).
 
+## A2. Create a free database (Neon) — so visit data survives restarts
+1. Sign up free at https://neon.tech (no credit card). Sign in with GitHub.
+2. Create a project (any name, nearest region). It makes a database for you.
+3. On the project dashboard click **Connect** / **Connection string** and copy
+   the **psql / connection string**. It looks like:
+   `postgresql://USER:PASSWORD@ep-xxxx.region.aws.neon.tech/dbname?sslmode=require`
+4. Keep this string — you paste it into Render in the next step.
+   The app creates the `visits` table automatically on first start.
+
 ## B. Deploy on Render (free)
 1. Create a free account at https://render.com — sign in with GitHub.
 2. Click **New +  ->  Blueprint**.
 3. Pick your `offerslocation` repo. Render reads `render.yaml` and sets
    everything up (Node, build, start, and a random ADMIN_TOKEN).
-4. Click **Apply / Create**. Wait for the build to finish.
-5. You get a public HTTPS URL like `https://offerslocation.onrender.com`.
+4. It will ask you for **DATABASE_URL** — paste the Neon connection string
+   from step A2. (Leave it blank and it still runs, but data won't persist.)
+5. Click **Apply / Create**. Wait for the build to finish.
+6. You get a public HTTPS URL like `https://offerslocation.onrender.com`.
 
 ## C. Finish the WhatsApp preview
 1. Open `index.html`, find the line with `og:url` and replace
@@ -35,7 +46,6 @@ Then open in a browser (replace URL and TOKEN):
 ## Important limits on the free plan
 - **The service sleeps after ~15 min idle.** The first visit after that
   takes ~30–50s to wake up.
-- **No permanent disk.** `visits.jsonl` is wiped on every redeploy and can
-  be lost on restarts — so the data is NOT durable. Read it while the
-  service is up, or ask to switch storage to a free database if you need
-  the records to survive restarts.
+- With **DATABASE_URL** set (Neon), your visit data is **durable** — it
+  survives restarts and redeploys. Neon's free tier is 0.5 GB, plenty for
+  visit logs. Without it, the app falls back to a local file that resets.

@@ -10,22 +10,20 @@
    (a reverse proxy like Nginx/Caddy, or a host that gives you TLS).
    ========================================================= */
 import express from "express";
-import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { getStorage } from "./storage.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SITE_DIR = path.join(__dirname, "..");
-const DATA_DIR = path.join(__dirname, "data");
-const DATA_FILE = path.join(DATA_DIR, "visits.jsonl");
 
 const PORT = process.env.PORT || 3001;
 /* Simple admin token for reading data back. Change this!
    Read with:  GET /api/visits?token=change-me               */
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "change-me";
 
-fs.mkdirSync(DATA_DIR, { recursive: true });
-if (!fs.existsSync(DATA_FILE)) fs.writeFileSync(DATA_FILE, "");
+// Durable Postgres when DATABASE_URL is set, else local file.
+const storage = await getStorage();
 
 const app = express();
 app.set("trust proxy", true); // so req.ip reflects the real client behind a proxy
@@ -107,20 +105,14 @@ app.post("/api/visits", async (req, res) => {
     } : null
   };
 
-  fs.appendFile(DATA_FILE, JSON.stringify(record) + "\n", (err) => {
-    if (err) {
-      console.error("write failed:", err);
-      return res.status(500).json({ ok: false });
-    }
+  try {
+    await storage.append(record);
     res.json({ ok: true, ipGeo }); // return coarse geo so the page can greet by city
-  });
+  } catch (err) {
+    console.error("write failed:", err);
+    res.status(500).json({ ok: false });
+  }
 });
-
-function readRecords() {
-  const raw = fs.readFileSync(DATA_FILE, "utf8").trim();
-  if (!raw) return [];
-  return raw.split("\n").map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
-}
 
 function requireToken(req, res) {
   const token = req.query.token || req.headers["x-admin-token"];
@@ -132,25 +124,26 @@ function requireToken(req, res) {
 }
 
 // List saved visits (newest first). Protect with ?token=...
-app.get("/api/visits", (req, res) => {
+app.get("/api/visits", async (req, res) => {
   if (!requireToken(req, res)) return;
   const limit = Math.min(Number(req.query.limit) || 200, 2000);
-  res.json(readRecords().reverse().slice(0, limit));
+  try {
+    res.json(await storage.list(limit));
+  } catch (err) {
+    console.error("read failed:", err);
+    res.status(500).json({ ok: false });
+  }
 });
 
 // Quick summary: counts by city and by nearest store.
-app.get("/api/stats", (req, res) => {
+app.get("/api/stats", async (req, res) => {
   if (!requireToken(req, res)) return;
-  const recs = readRecords();
-  const byCity = {}, byStore = {}, visitors = new Set();
-  for (const r of recs) {
-    if (r.visitorId) visitors.add(r.visitorId);
-    const city = r.ipGeo?.city || "unknown";
-    byCity[city] = (byCity[city] || 0) + 1;
-    const store = r.precise?.nearestStoreId || "—";
-    byStore[store] = (byStore[store] || 0) + 1;
+  try {
+    res.json(await storage.stats());
+  } catch (err) {
+    console.error("stats failed:", err);
+    res.status(500).json({ ok: false });
   }
-  res.json({ totalVisits: recs.length, uniqueVisitors: visitors.size, byCity, byNearestStore: byStore });
 });
 
 /* -------- static site -------- */
@@ -158,7 +151,7 @@ app.use(express.static(SITE_DIR));
 
 app.listen(PORT, () => {
   console.log(`\n  Offers site + API running:  http://localhost:${PORT}`);
-  console.log(`  Visits data file:           ${DATA_FILE}`);
+  console.log(`  Storage backend:            ${storage.kind}${storage.kind === "file" ? " (set DATABASE_URL for a durable DB)" : ""}`);
   console.log(`  Read data:                  http://localhost:${PORT}/api/visits?token=${ADMIN_TOKEN}`);
   console.log(`  Stats:                      http://localhost:${PORT}/api/stats?token=${ADMIN_TOKEN}\n`);
 });

@@ -11,3 +11,8 @@ services:
       # View it in Render dashboard -> your service -> Environment.
       - key: ADMIN_TOKEN
         generateValue: true
+      # Durable storage. Paste your free Neon Postgres connection string
+      # here in the Render dashboard (it is NOT stored in this file).
+      # If left empty, the app falls back to a non-durable local file.
+      - key: DATABASE_URL
+        sync: false
