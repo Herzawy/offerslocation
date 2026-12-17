@@ -1,51 +1,49 @@
-# Deploy for free (Render) + read your visit data
+# Deploy for free (Vercel + Neon) + read your visit data
 
-## A. Put the code on GitHub (one time)
-1. Create a free account at https://github.com (if you don't have one).
-2. Make a new **empty** repository, e.g. `offerslocation` (Private is fine).
-3. Upload this whole folder to it. Easiest with no tools:
-   on the new repo page click **"uploading an existing file"** and drag in
-   every file/folder here (index.html, styles.css, app.js, config.js,
-   render.yaml, and the `server` folder).
+The code is already on GitHub at `Herzawy/offerslocation`. Hosting is split:
+- **Vercel** serves the site and runs the API (`/api/visits`, `/api/stats`) as
+  serverless functions. Free, no credit card.
+- **Neon** is the Postgres database that stores visits durably. Free, no card.
 
-## A2. Create a free database (Neon) — so visit data survives restarts
-1. Sign up free at https://neon.tech (no credit card). Sign in with GitHub.
-2. Create a project (any name, nearest region). It makes a database for you.
-3. On the project dashboard click **Connect** / **Connection string** and copy
-   the **psql / connection string**. It looks like:
-   `postgresql://USER:PASSWORD@ep-xxxx.region.aws.neon.tech/dbname?sslmode=require`
-4. Keep this string — you paste it into Render in the next step.
-   The app creates the `visits` table automatically on first start.
+## A. Get your Neon connection string
+You already have a Neon project (`divine-haze-43304383`).
+1. Open https://console.neon.tech → that project.
+2. Click **Connect** → copy the connection string. Prefer the **pooled**
+   one (host contains `-pooler`). It looks like:
+   `postgresql://USER:PASSWORD@ep-xxxx-pooler.REGION.aws.neon.tech/neondb?sslmode=require`
+3. Keep it for step B. The app creates the `visits` table automatically.
 
-## B. Deploy on Render (free)
-1. Create a free account at https://render.com — sign in with GitHub.
-2. Click **New +  ->  Blueprint**.
-3. Pick your `offerslocation` repo. Render reads `render.yaml` and sets
-   everything up (Node, build, start, and a random ADMIN_TOKEN).
-4. It will ask you for **DATABASE_URL** — paste the Neon connection string
-   from step A2. (Leave it blank and it still runs, but data won't persist.)
-5. Click **Apply / Create**. Wait for the build to finish.
-6. You get a public HTTPS URL like `https://offerslocation.onrender.com`.
+## B. Deploy on Vercel
+1. Sign up free at https://vercel.com → **Continue with GitHub** (no card).
+2. **Add New… → Project** → import the `offerslocation` repo.
+3. Framework preset: **Other** (leave build settings default — there is
+   nothing to build; it just serves the static files + `/api` functions).
+4. Expand **Environment Variables** and add two:
+   - `DATABASE_URL` = the Neon string from step A
+   - `ADMIN_TOKEN`  = a password you choose (used to read your data back)
+5. Click **Deploy**. You get a URL like `https://offerslocation.vercel.app`.
 
 ## C. Finish the WhatsApp preview
-1. Open `index.html`, find the line with `og:url` and replace
-   `https://REPLACE-WITH-YOUR-DEPLOYED-URL` with your real Render URL.
-2. Commit that change (edit the file on GitHub, Render redeploys itself).
-3. Test the preview: https://developers.facebook.com/tools/debug/
-   paste your URL, click "Scrape Again", then paste the link in WhatsApp.
-   (WhatsApp caches previews; use a fresh URL or wait if it looks stale.)
+Tell me the final Vercel URL and I'll set the `og:url` line in `index.html`
+and push it, or do it yourself:
+1. Edit `index.html`, replace `https://REPLACE-WITH-YOUR-DEPLOYED-URL`
+   with your Vercel URL. Commit — Vercel redeploys automatically.
+2. Test at https://developers.facebook.com/tools/debug/ → paste the URL →
+   **Scrape Again**, then paste the link into WhatsApp.
+   (WhatsApp caches previews, so test with the real final URL.)
 
 ## D. Read your visit data later
-Your admin password is the `ADMIN_TOKEN` value:
-Render dashboard -> your service -> **Environment** -> copy `ADMIN_TOKEN`.
+Use the `ADMIN_TOKEN` you set in step B4. In any browser:
+- All visits:  `https://YOUR-URL.vercel.app/api/visits?token=YOUR_TOKEN`
+- Summary:     `https://YOUR-URL.vercel.app/api/stats?token=YOUR_TOKEN`
 
-Then open in a browser (replace URL and TOKEN):
-- All visits:  `https://YOUR-URL.onrender.com/api/visits?token=TOKEN`
-- Summary:     `https://YOUR-URL.onrender.com/api/stats?token=TOKEN`
+## Notes
+- Data is stored in Neon, so it is **durable** across deploys. Free tier is
+  0.5 GB — plenty for visit logs.
+- No "sleep" delay like Render; serverless functions wake in ~1s.
+- `render.yaml` and the `server/` folder are left in the repo as an
+  alternative always-on Node option; Vercel ignores them.
 
-## Important limits on the free plan
-- **The service sleeps after ~15 min idle.** The first visit after that
-  takes ~30–50s to wake up.
-- With **DATABASE_URL** set (Neon), your visit data is **durable** — it
-  survives restarts and redeploys. Neon's free tier is 0.5 GB, plenty for
-  visit logs. Without it, the app falls back to a local file that resets.
+## Local development
+Still works the old way (file storage, no DB needed):
+`cd server && npm install && npm start` → http://localhost:3001

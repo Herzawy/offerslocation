@@ -1,0 +1,10 @@
+{
+  "name": "offerslocation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NORDE offers page + serverless visit/location API (Vercel + Neon)",
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}
