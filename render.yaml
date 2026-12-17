@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: offerslocation
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      # Password for reading your data back. Render generates a random one.
+      # View it in Render dashboard -> your service -> Environment.
+      - key: ADMIN_TOKEN
+        generateValue: true

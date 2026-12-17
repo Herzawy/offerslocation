@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>NORDE — Winter Sale</title>
+  <meta name="description" content="Winter sale: up to 50% off women, men and kids. Find offers at your nearest store." />
+
+  <!-- Link preview (WhatsApp, Facebook, iMessage, etc.) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="NORDE" />
+  <meta property="og:title" content="NORDE — Winter Sale, up to 50% off" />
+  <meta property="og:description" content="Coats, knitwear and tailoring on sale. See the offers at your nearest NORDE store." />
+  <meta property="og:image" content="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1200&h=630&fit=crop&q=80" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <!-- og:url should be your final site address, e.g. https://your-site.onrender.com -->
+  <meta property="og:url" content="https://REPLACE-WITH-YOUR-DEPLOYED-URL" />
+
+  <!-- Twitter / X card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="NORDE — Winter Sale, up to 50% off" />
+  <meta name="twitter:description" content="Coats, knitwear and tailoring on sale. See the offers at your nearest NORDE store." />
+  <meta name="twitter:image" content="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1200&h=630&fit=crop&q=80" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div class="announce">
+    <span id="announce-geo">Free delivery on orders over 1,500 EGP</span>
+    <span class="dot">·</span>
+    <span>Extra 10% off in store this weekend</span>
+  </div>
+
+  <header class="header">
+    <button class="menu-btn" aria-label="Menu"><span></span><span></span></button>
+    <nav class="nav nav-left">
+      <a href="#offers" data-filter="woman">Woman</a>
+      <a href="#offers" data-filter="man">Man</a>
+      <a href="#offers" data-filter="kids">Kids</a>
+    </nav>
+    <a href="#" class="logo">NORDE</a>
+    <nav class="nav nav-right">
+      <a href="#stores">Stores</a>
+      <a href="#offers">Sale</a>
+      <a href="#" class="bag">Bag <span class="bag-count">0</span></a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-media">
+      <div class="hero-img hero-img-a"></div>
+      <div class="hero-img hero-img-b"></div>
+    </div>
+    <div class="hero-copy">
+      <p class="eyebrow">Winter Collection 26</p>
+      <h1>Sale<br /><em>up to</em> 50%</h1>
+      <p class="hero-sub">Coats, knitwear and tailoring — selected styles, while stocks last.</p>
+      <div class="hero-cta">
+        <a href="#offers" class="btn btn-dark">Shop the sale</a>
+        <a href="#stores" class="btn btn-ghost">Find a store</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEAREST STORE STRIP (filled by app.js after consent) -->
+  <section class="near" id="near" hidden>
+    <div class="near-inner">
+      <div>
+        <p class="eyebrow" id="near-eyebrow">Your nearest store</p>
+        <h3 id="near-title">—</h3>
+        <p id="near-text" class="muted"></p>
+      </div>
+      <a href="#" id="near-dir" class="btn btn-dark" target="_blank" rel="noopener">Directions</a>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="cats">
+    <a href="#offers" class="cat" data-filter="woman">
+      <div class="cat-img c-woman"></div>
+      <div class="cat-label"><span>Woman</span><small>Up to 50%</small></div>
+    </a>
+    <a href="#offers" class="cat" data-filter="man">
+      <div class="cat-img c-man"></div>
+      <div class="cat-label"><span>Man</span><small>Up to 40%</small></div>
+    </a>
+    <a href="#offers" class="cat" data-filter="kids">
+      <div class="cat-img c-kids"></div>
+      <div class="cat-label"><span>Kids</span><small>Up to 30%</small></div>
+    </a>
+  </section>
+
+  <!-- OFFERS GRID -->
+  <section class="offers" id="offers">
+    <div class="section-head">
+      <h2>The Sale Edit</h2>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-filter="all">All</button>
+        <button class="tab" data-filter="woman">Woman</button>
+        <button class="tab" data-filter="man">Man</button>
+        <button class="tab" data-filter="kids">Kids</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- BANNER -->
+  <section class="banner">
+    <div class="banner-copy">
+      <p class="eyebrow light">In store only</p>
+      <h2>Extra 10% off<br />this weekend</h2>
+      <p>Show this page at the till in any NORDE store. Fri – Sun.</p>
+      <a href="#stores" class="btn btn-light">See stores near you</a>
+    </div>
+  </section>
+
+  <!-- STORES -->
+  <section class="stores" id="stores">
+    <div class="section-head">
+      <h2>Our Stores</h2>
+      <button class="btn btn-ghost small" id="locate-btn">Use my location</button>
+    </div>
+    <div class="store-list" id="store-list"></div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="news">
+    <h2>Be first to the sale</h2>
+    <p class="muted">Early access and new arrivals, straight to your inbox.</p>
+    <form class="news-form" onsubmit="event.preventDefault(); this.querySelector('button').textContent='Subscribed ✓';">
+      <input type="email" placeholder="Email address" required />
+      <button class="btn btn-dark" type="submit">Subscribe</button>
+    </form>
+  </section>
+
+  <footer class="footer">
+    <div class="foot-cols">
+      <div><h4>Help</h4><a href="#">Shipping</a><a href="#">Returns</a><a href="#">Sizes</a></div>
+      <div><h4>Company</h4><a href="#">About</a><a href="#stores">Stores</a><a href="#">Careers</a></div>
+      <div><h4>Privacy</h4><a href="#" id="privacy-reset">Location settings</a><a href="#">Privacy policy</a><a href="#">Cookies</a></div>
+    </div>
+    <div class="foot-logo">NORDE</div>
+    <p class="muted tiny">© 2026 NORDE. Demo page — prices and stores are sample data.</p>
+  </footer>
+
+  <!-- LOCATION GATE (offers stay hidden until location is allowed) -->
+  <div class="consent gate" id="consent" hidden>
+    <div class="consent-box offer-box" role="dialog" aria-labelledby="consent-title">
+      <div class="offer-img">
+        <span class="offer-flag">15% OFF</span>
+      </div>
+
+      <!-- Default (ask) state -->
+      <div class="offer-copy" id="gate-ask">
+        <p class="eyebrow">Exclusive · Today only</p>
+        <h3 id="consent-title">Allow location to see offers near you</h3>
+        <p class="offer-lead">Our offers are tailored to your nearest NORDE store. Share your location to unlock the deals waiting for you.</p>
+
+        <!-- Locked store teaser -->
+        <div class="teaser" id="teaser">
+          <div class="teaser-pin">📍</div>
+          <div class="teaser-body">
+            <span class="teaser-name">
+              <span class="teaser-blur">Mall of Egypt</span>
+              <span class="lock">🔒 Locked</span>
+            </span>
+            <span class="teaser-sub"><b id="teaser-count">4</b> stores near you · allow to reveal the nearest</span>
+          </div>
+        </div>
+
+        <p class="trust">🔒 Used only to show your nearest store's offers. Never shared.</p>
+
+        <div class="consent-actions">
+          <button class="btn btn-dark block" id="consent-yes">Allow location &amp; see offers</button>
+        </div>
+        <p class="hint">Your browser will ask next — tap <b>Allow</b> to continue.</p>
+      </div>
+
+      <!-- Denied / blocked state -->
+      <div class="offer-copy" id="gate-denied" hidden>
+        <p class="eyebrow">Location needed</p>
+        <h3>Turn on location to continue</h3>
+        <p class="offer-lead">The offers are locked until you share your location. If you tapped Block, switch it back on:</p>
+        <ol class="howto">
+          <li>Click the <b>🔒 / ⓘ</b> icon on the left of the address bar.</li>
+          <li>Set <b>Location</b> to <b>Allow</b>.</li>
+          <li>Press <b>Try again</b> below.</li>
+        </ol>
+        <div class="consent-actions">
+          <button class="btn btn-dark block" id="consent-retry">Try again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
