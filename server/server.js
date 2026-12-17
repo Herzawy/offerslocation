@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { getStorage } from "./storage.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const SITE_DIR = path.join(__dirname, "..");
+const SITE_DIR = path.join(__dirname, "..", "public");
 
 const PORT = process.env.PORT || 3001;
 /* Simple admin token for reading data back. Change this!
